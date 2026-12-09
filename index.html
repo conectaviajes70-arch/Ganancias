@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#00d4ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ganancias">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Registro y Gestión de Ganancias - App para conductores">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="pwa-icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="pwa-icons/icon-512.png">
+  <title>Registro y Gestión de Ganancias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       CONECTA — Sistema de Temas + Estética Neón
+       ============================================================ */
+
+    :root,
+    [data-theme="dark"] {
+      --bg: #020617;
+      --surface: rgba(8, 22, 45, 0.72);
+      --surface-2: rgba(14, 36, 68, 0.62);
+      --line: rgba(0, 212, 255, 0.28);
+      --text: #f0fbff;
+      --muted: #9cc9dd;
+      --accent: #00d4ff;
+      --accent-2: #0077ff;
+      --green: #00e5a0;
+      --red: #ff4d6d;
+      --warning: #fbbf24;
+      --aurora-1: rgba(0, 212, 255, 0.18);
+      --aurora-2: rgba(0, 119, 255, 0.14);
+      --aurora-3: rgba(0, 229, 160, 0.08);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-2: rgba(241, 245, 249, 0.92);
+      --line: rgba(0, 119, 255, 0.22);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0077ff;
+      --accent-2: #00a8e8;
+      --green: #059669;
+      --red: #e11d48;
+      --warning: #d97706;
+      --aurora-1: rgba(0, 119, 255, 0.06);
+      --aurora-2: rgba(0, 168, 232, 0.05);
+      --aurora-3: rgba(5, 150, 105, 0.04);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background 0.35s ease, color 0.35s ease;
+      padding:
+        env(safe-area-inset-top, 0)
+        env(safe-area-inset-right, 0)
+        env(safe-area-inset-bottom, 0)
+        env(safe-area-inset-left, 0);
+      padding-bottom: 100px;
+    }
+
+    .font-display {
+      font-family: 'Sora', system-ui, sans-serif;
+    }
+
+    /* Aurora Background */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .aurora::before,
+    .aurora::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: floatGlow 18s ease-in-out infinite;
+    }
+
+    .aurora::before {
+      width: 60vmax;
+      height: 60vmax;
+      top: -20%;
+      left: -15%;
+      background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
+    }
+
+    .aurora::after {
+      width: 50vmax;
+      height: 50vmax;
+      bottom: -15%;
+      right: -10%;
+      background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
+      animation-delay: -7s;
+      animation-duration: 22s;
+    }
+
+    [data-theme="dark"] .aurora::before { opacity: 1; }
+    [data-theme="light"] .aurora::before,
+    [data-theme="light"] .aurora::after {
+      opacity: 0.7;
+      filter: blur(100px);
+    }
+
+    @keyframes floatGlow {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(4%, 6%) scale(1.05); }
+      66% { transform: translate(-3%, -4%) scale(0.97); }
+    }
+
+    /* Glass Cards */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    [data-theme="light"] .glass {
+      box-shadow: 0 4px 24px rgba(0, 80, 160, 0.08);
+    }
+
+    .glass-2 {
+      background: var(--surface-2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+
+    /* Header */
+    .header-row {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 64px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-title {
+      font-family: 'Sora', system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+      color: var(--text);
+      font-size: 1.1rem;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface);
+    }
+
+    /* Neon Button */
+    .neon-btn {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .neon-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 0 28px rgba(0, 212, 255, 0.4), 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .neon-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .neon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    [data-theme="light"] .neon-btn {
+      box-shadow: 0 4px 14px rgba(0, 119, 255, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, var(--green));
+      box-shadow: 0 0 20px rgba(0, 229, 160, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #c41e3a, var(--red));
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      box-shadow: none;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+    }
+
+    /* Inputs */
+    .input-field {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+    }
+
+    .input-field::placeholder {
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    select.input-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239cc9dd' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      padding-right: 40px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card {
+      padding: 1.4rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .section-title {
+      font-family: 'Sora', system-ui, sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 0.9rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+    .row > div { flex: 1; }
+
+    .hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      line-height: 1.45;
+    }
+
+    /* Semaphore */
+    .semaphore {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      vertical-align: middle;
+      margin-left: 6px;
+      box-shadow: 0 0 8px currentColor;
+    }
+    .red { background: var(--red); color: var(--red); }
+    .yellow { background: var(--warning); color: var(--warning); }
+    .green { background: var(--green); color: var(--green); }
+
+    /* Records */
+    .record {
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+    }
+    .record-info { flex: 1; font-size: 0.9rem; }
+    .record-info strong { color: var(--text); font-size: 0.95rem; }
+
+    .no-records {
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+      padding: 2.2rem 1rem;
+    }
+
+    /* Screens */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Result box */
+    #dayResult {
+      margin-top: 1rem;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      display: none;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+
+    .summary-box {
+      background: var(--surface-2);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 12px;
+      line-height: 1.7;
+      border: 1px solid var(--line);
+    }
+
+    .back-btn {
+      margin-bottom: 1rem;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      right: 24px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.4), 0 6px 20px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    .fab-menu {
+      position: fixed;
+      bottom: calc(95px + env(safe-area-inset-bottom, 0px));
+      right: 24px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 8px 0;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      display: none;
+      flex-direction: column;
+      z-index: 999;
+      min-width: 240px;
+      overflow: hidden;
+    }
+
+    .fab-menu button {
+      text-align: left;
+      padding: 14px 20px;
+      background: transparent;
+      margin: 0;
+      border-radius: 0;
+      color: var(--text);
+      font-size: 0.95rem;
+      border: none;
+      width: 100%;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .fab-menu button:hover,
+    .fab-menu button:active {
+      background: var(--surface-2);
+    }
+
+    .fab-menu .btn-danger-text {
+      color: var(--red);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(90%, 360px);
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      animation: toastIn 0.3s ease;
+      text-align: center;
+    }
+
+    .toast.success { border-color: var(--green); }
+    .toast.error { border-color: var(--red); }
+    .toast.info { border-color: var(--accent); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+    .safe-bottom {
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <!-- ========== PANTALLA PRINCIPAL ========== -->
+  <div id="mainScreen" class="screen active">
+    <header class="header-row">
+      <div class="header-title">
+        <img src="pwa-icons/icon-192.png" alt="Logo" class="header-logo">
+        <span>Ganancias</span>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema" aria-label="Cambiar tema">🌓</button>
+        <button class="theme-toggle" onclick="showScreen('configScreen')" title="Configuración" aria-label="Configuración">⚙️</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- REGISTRO DEL DÍA -->
+      <div class="card glass">
+        <h2 class="section-title font-display">Registro del Día</h2>
+        <p class="hint">
+          Umbrales mínimos: <strong style="color:var(--accent)">$10 / km</strong> y <strong style="color:var(--accent)">$200 / hora</strong>
+        </p>
+
+        <div class="row">
+          <div>
+            <label>Kilómetros recorridos hoy (km)</label>
+            <input type="number" id="km" class="input-field" placeholder="Ej. 170" step="0.1" inputmode="decimal">
+          </div>
+          <div>
+            <label>Tiempo (horas)</label>
+            <input type="number" id="hours" class="input-field" placeholder="Ej. 11" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+
+        <label>Tarifa total del día ($)</label>
+        <input type="number" id="revenue" class="input-field" placeholder="Ej. 1700" step="0.01" inputmode="decimal">
+
+        <div class="row" style="margin-top:4px;">
+          <div style="flex:1"><button class="neon-btn" onclick="calculateDay()">Calcular</button></div>
+          <div style="flex:1"><button class="neon-btn btn-secondary" onclick="clearDayForm()">Limpiar</button></div>
+        </div>
+
+        <div id="dayResult"></div>
+      </div>
+
+      <!-- REGISTROS GUARDADOS -->
+      <div class="card glass">
+        <h2 class="section-title font-display">Registros Guardados</h2>
+        <p class="hint">Lista de días guardados</p>
+
+        <div id="recordsList"></div>
+
+        <button class="neon-btn" style="margin-top:12px;" onclick="showWeeklySummary()">📅 Resumen Semanal</button>
+        <button class="neon-btn" style="margin-top:10px;" onclick="showMonthlySummary()">📆 Resumen Mensual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PANTALLA CONFIGURACIÓN ========== -->
+  <div id="configScreen" class="screen">
+    <header class="header-row">
+      <div class="header-title">
+        <img src="pwa-icons/icon-192.png" alt="Logo" class="header-logo">
+        <span>Configuración</span>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">🌓</button>
+      </div>
+    </header>
+    <div class="container">
+      <div class="card glass">
+        <button class="neon-btn btn-outline back-btn btn-sm" onclick="showScreen('mainScreen')">← Regresar</button>
+
+        <p class="hint">Los datos se guardan en tu navegador (localStorage)</p>
+
+        <label>Tipo de Vehículo</label>
+        <select id="vehicleType" class="input-field" onchange="updateFuelLabels()">
+          <option value="gas">Gasolina</option>
+          <option value="electric">Eléctrico</option>
+        </select>
+
+        <div class="row">
+          <div>
+            <label id="efficiencyLabel">Rendimiento (km/l)</label>
+            <input type="number" id="efficiency" class="input-field" value="15" step="0.1" inputmode="decimal">
+          </div>
+          <div>
+            <label id="fuelPriceLabel">Precio Gasolina ($/l)</label>
+            <input type="number" id="fuelPrice" class="input-field" value="25" step="0.01" inputmode="decimal">
+          </div>
+        </div>
+
+        <label>Mantenimiento ($/km)</label>
+        <input type="number" id="maintenance" class="input-field" value="1" step="0.01" inputmode="decimal">
+
+        <label>Depreciación del Vehículo ($/km)</label>
+        <input type="number" id="depreciation" class="input-field" value="1" step="0.01" inputmode="decimal">
+
+        <button class="neon-btn" onclick="saveConfig()">Guardar Configuración</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PANTALLA DETALLE DE REGISTRO ========== -->
+  <div id="detailScreen" class="screen">
+    <header class="header-row">
+      <div class="header-title">
+        <img src="pwa-icons/icon-192.png" alt="Logo" class="header-logo">
+        <span>Detalle</span>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">🌓</button>
+      </div>
+    </header>
+    <div class="container">
+      <div class="card glass">
+        <button class="neon-btn btn-outline back-btn btn-sm" onclick="showScreen('mainScreen')">← Regresar</button>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== PANTALLA RESUMEN ========== -->
+  <div id="summaryScreen" class="screen">
+    <header class="header-row">
+      <div class="header-title">
+        <img src="pwa-icons/icon-192.png" alt="Logo" class="header-logo">
+        <span id="summaryTitle">Resumen</span>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">🌓</button>
+      </div>
+    </header>
+    <div class="container">
+      <div class="card glass">
+        <button class="neon-btn btn-outline back-btn btn-sm" onclick="showScreen('mainScreen')">← Regresar</button>
+        <div id="summaryContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" onclick="toggleFabMenu()" aria-label="Menú">☰</button>
+  <div class="fab-menu" id="fabMenu">
+    <button onclick="showWeeklySummary(); toggleFabMenu();">📅 Resumen Semanal</button>
+    <button onclick="showMonthlySummary(); toggleFabMenu();">📆 Resumen Mensual</button>
+    <button onclick="showScreen('configScreen'); toggleFabMenu();">⚙️ Configuración</button>
+    <button class="btn-danger-text" onclick="clearAllRecords(); toggleFabMenu();">🗑️ Limpiar Todos</button>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    // ========== TEMA ==========
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('appTheme', next);
+    }
+
+    function loadTheme() {
+      const saved = localStorage.getItem('appTheme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+    }
+
+    // ========== TOAST ==========
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 2500);
+    }
+
+    // ========== NAVEGACIÓN ==========
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('fabMenu').style.display = 'none';
+      window.scrollTo(0, 0);
+    }
+
+    function toggleFabMenu() {
+      const menu = document.getElementById('fabMenu');
+      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    // ========== CONFIGURACIÓN ==========
+    function loadConfig() {
+      const config = JSON.parse(localStorage.getItem('vehicleConfig')) || {};
+      document.getElementById('vehicleType').value = config.type || 'gas';
+      document.getElementById('efficiency').value = config.efficiency || 15;
+      document.getElementById('fuelPrice').value = config.fuelPrice || 25;
+      document.getElementById('maintenance').value = config.maintenance || 1;
+      document.getElementById('depreciation').value = config.depreciation || 1;
+      updateFuelLabels();
+    }
+
+    function updateFuelLabels() {
+      const isGas = document.getElementById('vehicleType').value === 'gas';
+      document.getElementById('efficiencyLabel').textContent = isGas ? 'Rendimiento (km/l)' : 'Rendimiento (km/kWh)';
+      document.getElementById('fuelPriceLabel').textContent = isGas ? 'Precio Gasolina ($/l)' : 'Precio Electricidad ($/kWh)';
+    }
+
+    function saveConfig() {
+      const config = {
+        type: document.getElementById('vehicleType').value,
+        efficiency: parseFloat(document.getElementById('efficiency').value) || 15,
+        fuelPrice: parseFloat(document.getElementById('fuelPrice').value) || 25,
+        maintenance: parseFloat(document.getElementById('maintenance').value) || 1,
+        depreciation: parseFloat(document.getElementById('depreciation').value) || 1
+      };
+      localStorage.setItem('vehicleConfig', JSON.stringify(config));
+      showToast('✅ Configuración guardada correctamente', 'success');
+      showScreen('mainScreen');
+    }
+
+    // ========== CÁLCULO DEL DÍA ==========
+    function calculateDay() {
+      const km = parseFloat(document.getElementById('km').value) || 0;
+      const hours = parseFloat(document.getElementById('hours').value) || 0;
+      const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+
+      if (km <= 0 || hours <= 0 || revenue <= 0) {
+        showToast('Por favor ingresa kilómetros, horas y tarifa válidos.', 'error');
+        return;
+      }
+
+      const config = JSON.parse(localStorage.getItem('vehicleConfig')) || {
+        type: 'gas', efficiency: 15, fuelPrice: 25, maintenance: 1, depreciation: 1
+      };
+
+      const isGas = config.type === 'gas';
+      const fuelCost = (km / config.efficiency) * config.fuelPrice;
+      const maintCost = km * config.maintenance;
+      const depCost = km * config.depreciation;
+      const totalCost = fuelCost + maintCost + depCost;
+      const netProfit = revenue - totalCost;
+      const kmRate = revenue / km;
+      const hourRate = revenue / hours;
+
+      let status = 'red';
+      let statusText = 'No rentable';
+      if (kmRate >= 10 && hourRate >= 200) {
+        status = 'green';
+        statusText = 'Excelente rentabilidad';
+      } else if (kmRate >= 7 || hourRate >= 150) {
+        status = 'yellow';
+        statusText = 'Rentabilidad regular';
+      }
+
+      const resultDiv = document.getElementById('dayResult');
+      resultDiv.innerHTML = `
+        <h3 style="color:var(--accent); margin-bottom:12px; font-family:'Sora',sans-serif;">Resultado del Día</h3>
+        <strong>Desglose de Costos:</strong><br>
+        • ${isGas ? 'Gasolina' : 'Electricidad'}: <strong>$${fuelCost.toFixed(2)}</strong><br>
+        • Mantenimiento: <strong>$${maintCost.toFixed(2)}</strong><br>
+        • Depreciación: <strong>$${depCost.toFixed(2)}</strong><br>
+        <hr>
+        <strong>Total Costos:</strong> $${totalCost.toFixed(2)}<br>
+        <strong style="color:var(--green);">Ganancia Neta:</strong> <strong>$${netProfit.toFixed(2)}</strong><br><br>
+        <strong>Rentabilidad:</strong><br>
+        • Por km: <strong>$${kmRate.toFixed(2)}</strong> <span class="semaphore ${status}"></span><br>
+        • Por hora: <strong>$${hourRate.toFixed(2)}</strong><br>
+        <strong>Estado:</strong> ${statusText}
+        <button class="neon-btn btn-success" style="margin-top:16px;" onclick="saveRecord(${km}, ${hours}, ${revenue}, ${totalCost}, ${netProfit}, '${status}')">
+          💾 Guardar Registro
+        </button>
+      `;
+      resultDiv.style.display = 'block';
+    }
+
+    function clearDayForm() {
+      document.getElementById('km').value = '';
+      document.getElementById('hours').value = '';
+      document.getElementById('revenue').value = '';
+      document.getElementById('dayResult').style.display = 'none';
+    }
+
+    // ========== GUARDAR / CARGAR REGISTROS ==========
+    function saveRecord(km, hours, revenue, totalCost, netProfit, status) {
+      const config = JSON.parse(localStorage.getItem('vehicleConfig')) || {
+        efficiency: 15, fuelPrice: 25, maintenance: 1, depreciation: 1
+      };
+
+      const fuelCost = (km / config.efficiency) * config.fuelPrice;
+      const maintCost = km * config.maintenance;
+      const depCost = km * config.depreciation;
+
+      const records = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+      records.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString('es-ES', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }),
+        timestamp: Date.now(),
+        km: km,
+        hours: hours,
+        revenue: parseFloat(revenue.toFixed(2)),
+        fuelCost: parseFloat(fuelCost.toFixed(2)),
+        maintCost: parseFloat(maintCost.toFixed(2)),
+        depCost: parseFloat(depCost.toFixed(2)),
+        totalCost: parseFloat(totalCost.toFixed(2)),
+        profit: parseFloat(netProfit.toFixed(2)),
+        status: status
+      });
+
+      localStorage.setItem('dailyRecords', JSON.stringify(records));
+      loadRecords();
+      clearDayForm();
+      showToast('✅ Registro guardado correctamente', 'success');
+    }
+
+    function loadRecords() {
+      const records = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+      const container = document.getElementById('recordsList');
+      container.innerHTML = '';
+
+      if (records.length === 0) {
+        container.innerHTML = '<div class="no-records">No hay registros guardados.</div>';
+        return;
+      }
+
+      records.forEach((rec, index) => {
+        const color = rec.status === 'green' ? 'var(--green)' : rec.status === 'yellow' ? 'var(--warning)' : 'var(--red)';
+        const div = document.createElement('div');
+        div.className = 'record';
+        div.innerHTML = `
+          <div class="record-info">
+            <strong>${rec.date}</strong><br>
+            ${rec.km} km • ${rec.hours} h<br>
+            Ingreso: $${rec.revenue} | 
+            <span style="color:${color}">Ganancia: $${rec.profit}</span>
+          </div>
+          <button class="neon-btn btn-outline btn-sm" onclick="showDetail(${index})">Ver detalle</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function showDetail(index) {
+      const records = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+      const rec = records[index];
+      if (!rec) return;
+
+      const color = rec.status === 'green' ? 'var(--green)' : rec.status === 'yellow' ? 'var(--warning)' : 'var(--red)';
+      const isGas = (JSON.parse(localStorage.getItem('vehicleConfig')) || {}).type !== 'electric';
+
+      document.getElementById('detailContent').innerHTML = `
+        <h3 style="color:var(--accent); margin-bottom:14px; font-family:'Sora',sans-serif;">${rec.date}</h3>
+        
+        <div class="detail-row"><span>Kilómetros</span><span>${rec.km} km</span></div>
+        <div class="detail-row"><span>Horas trabajadas</span><span>${rec.hours} h</span></div>
+        <div class="detail-row"><span>Ingreso total</span><span>$${rec.revenue}</span></div>
+        
+        <div style="margin:16px 0 8px; color:var(--accent); font-weight:600;">Desglose de Costos</div>
+        <div class="detail-row"><span>${isGas ? 'Gasolina' : 'Electricidad'}</span><span>$${rec.fuelCost}</span></div>
+        <div class="detail-row"><span>Mantenimiento</span><span>$${rec.maintCost}</span></div>
+        <div class="detail-row"><span>Depreciación</span><span>$${rec.depCost}</span></div>
+        <div class="detail-row"><span><strong>Total Costos</strong></span><span><strong>$${rec.totalCost}</strong></span></div>
+        
+        <div class="detail-row" style="margin-top:12px; font-size:1.1rem;">
+          <span style="color:var(--green);"><strong>Ganancia Neta</strong></span>
+          <span style="color:${color};"><strong>$${rec.profit}</strong></span>
+        </div>
+        
+        <div class="detail-row">
+          <span>Estado</span>
+          <span><span class="semaphore ${rec.status}"></span> ${rec.status === 'green' ? 'Excelente' : rec.status === 'yellow' ? 'Regular' : 'No rentable'}</span>
+        </div>
+
+        <button class="neon-btn btn-danger" style="margin-top:20px;" onclick="deleteRecord(${index})">🗑️ Eliminar este registro</button>
+      `;
+      showScreen('detailScreen');
+    }
+
+    function deleteRecord(index) {
+      if (!confirm('¿Eliminar este registro?')) return;
+      const records = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+      records.splice(index, 1);
+      localStorage.setItem('dailyRecords', JSON.stringify(records));
+      loadRecords();
+      showScreen('mainScreen');
+      showToast('Registro eliminado', 'info');
+    }
+
+    function clearAllRecords() {
+      if (!confirm('¿Estás seguro de borrar TODOS los registros?')) return;
+      localStorage.removeItem('dailyRecords');
+      loadRecords();
+      showToast('Todos los registros eliminados', 'info');
+    }
+
+    // ========== RESÚMENES ==========
+    function getRecordsInRange(days) {
+      const records = JSON.parse(localStorage.getItem('dailyRecords')) || [];
+      const now = Date.now();
+      const cutoff = now - (days * 24 * 60 * 60 * 1000);
+      return records.filter(r => r.timestamp >= cutoff);
+    }
+
+    function buildSummary(records, title) {
+      if (records.length === 0) {
+        return `<div class="no-records">No hay registros en este período.</div>`;
+      }
+
+      let totalKm = 0, totalHours = 0, totalRevenue = 0, totalCost = 0, totalProfit = 0;
+      records.forEach(r => {
+        totalKm += r.km;
+        totalHours += r.hours;
+        totalRevenue += r.revenue;
+        totalCost += r.totalCost;
+        totalProfit += r.profit;
+      });
+
+      const avgKmRate = totalKm > 0 ? totalRevenue / totalKm : 0;
+      const avgHourRate = totalHours > 0 ? totalRevenue / totalHours : 0;
+
+      let status = 'red';
+      let statusText = 'No rentable';
+      if (avgKmRate >= 10 && avgHourRate >= 200) {
+        status = 'green'; statusText = 'Excelente rentabilidad';
+      } else if (avgKmRate >= 7 || avgHourRate >= 150) {
+        status = 'yellow'; statusText = 'Rentabilidad regular';
+      }
+
+      let listHtml = records.map(r => {
+        const c = r.status === 'green' ? 'var(--green)' : r.status === 'yellow' ? 'var(--warning)' : 'var(--red)';
+        return `<div style="padding:8px 0; border-bottom:1px solid var(--line); font-size:0.9rem;">
+          ${r.date}: ${r.km} km • $${r.revenue} → <span style="color:${c}">$${r.profit}</span>
+        </div>`;
+      }).join('');
+
+      return `
+        <div class="summary-box">
+          <strong>Días registrados:</strong> ${records.length}<br>
+          <strong>Total km:</strong> ${totalKm.toFixed(1)} km<br>
+          <strong>Total horas:</strong> ${totalHours.toFixed(1)} h<br>
+          <strong>Ingresos totales:</strong> $${totalRevenue.toFixed(2)}<br>
+          <strong>Costos totales:</strong> $${totalCost.toFixed(2)}<br>
+          <strong style="color:var(--green);">Ganancia neta:</strong> $${totalProfit.toFixed(2)}<br><br>
+          <strong>Promedio por km:</strong> $${avgKmRate.toFixed(2)} <span class="semaphore ${status}"></span><br>
+          <strong>Promedio por hora:</strong> $${avgHourRate.toFixed(2)}<br>
+          <strong>Estado general:</strong> ${statusText}
+        </div>
+        <div style="margin-top:16px;">
+          <strong style="color:var(--accent);">Detalle de días:</strong>
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    function showWeeklySummary() {
+      const records = getRecordsInRange(7);
+      document.getElementById('summaryTitle').textContent = 'Resumen Semanal';
+      document.getElementById('summaryContent').innerHTML = buildSummary(records, 'Semanal');
+      showScreen('summaryScreen');
+    }
+
+    function showMonthlySummary() {
+      const records = getRecordsInRange(30);
+      document.getElementById('summaryTitle').textContent = 'Resumen Mensual';
+      document.getElementById('summaryContent').innerHTML = buildSummary(records, 'Mensual');
+      showScreen('summaryScreen');
+    }
+
+    // ========== SERVICE WORKER (PWA) ==========
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered', reg.scope))
+          .catch(err => console.log('SW registration failed', err));
+      });
+    }
+
+    // ========== INICIALIZACIÓN ==========
+    window.onload = () => {
+      loadTheme();
+      loadConfig();
+      loadRecords();
+    };
+
+    // Cerrar FAB al hacer clic fuera
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('fabMenu');
+      const fab = document.querySelector('.fab');
+      if (menu.style.display === 'flex' && !menu.contains(e.target) && !fab.contains(e.target)) {
+        menu.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
